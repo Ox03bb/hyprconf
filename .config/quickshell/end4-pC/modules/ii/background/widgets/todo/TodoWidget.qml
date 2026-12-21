@@ -167,40 +167,64 @@ AbstractBackgroundWidget {
         root.editingText = ""
         root.editingOriginalText = ""
         root.editingLabel = root.selectedLabel === "All" ? "" : root.selectedLabel
+        // TextArea user input breaks a declarative text binding. Set it explicitly
+        // every time the editor is opened so it never retains a previous task.
+        editTextArea.text = ""
         toggleFlip()
     }
 
     function openEditTask(index, text) {
         root.editingIndex = index
-        root.editingText = text
-        root.editingOriginalText = text
+        root.editingText = String(text || "")
+        root.editingOriginalText = String(text || "")
         root.editingLabel = root.labelForTask(text)
+        // Always load the selected task into the editor explicitly.
+        editTextArea.text = String(text || "")
         toggleFlip()
     }
 
     function saveAndBack() {
-        const text = root.editingText.trim()
-        if (text.length > 0) {
-            const previousText = root.editingOriginalText
-            if (root.editingIndex >= 0)
-                Todo.editTask(root.editingIndex, text)
-            else
-                Todo.addTask(text)
-
-            const previousKey = root.taskKey(previousText)
-            const taskKey = root.taskKey(text)
-
-            // Move an existing association when the task text changes.
-            if (previousKey.length && previousKey !== taskKey)
-                delete root.taskLabels[previousKey]
-
-            if (root.editingLabel.length)
-                root.taskLabels[taskKey] = root.editingLabel
-            else
-                delete root.taskLabels[taskKey]
-            root.taskLabels = Object.assign({}, root.taskLabels)
-            persistLabels()
+        // Read from the editor itself: editingText can be stale if the TextArea
+        // has not propagated its latest change yet (for example after focus moves
+        // to the label selector or save control).
+        const text = String(editTextArea.text || "").trim()
+        if (text.length === 0) {
+            toggleFlip()
+            return
         }
+
+        const previousText = root.editingOriginalText
+        const previousKey = root.taskKey(previousText)
+        const currentKey = root.taskKey(text)
+        const taskIndex = root.editingIndex
+
+        if (taskIndex >= 0) {
+            // Replace edited tasks instead of calling Todo.editTask(). This
+            // avoids the existing edit path that fails to persist the change.
+            // The replacement is a fresh task, so it is appended to the list.
+            Todo.deleteItem(taskIndex)
+            Todo.addTask(text)
+        } else {
+            Todo.addTask(text)
+        }
+
+        // Move the label association if the task text changed.
+        const updatedTaskLabels = Object.assign({}, root.taskLabels)
+        if (previousKey.length && previousKey !== currentKey)
+            delete updatedTaskLabels[previousKey]
+
+        if (root.editingLabel.length > 0)
+            updatedTaskLabels[currentKey] = root.editingLabel
+        else
+            delete updatedTaskLabels[currentKey]
+
+        root.taskLabels = updatedTaskLabels
+        root.editingText = text
+        root.editingOriginalText = text
+        root.persistLabels()
+
+        // Reset the editor state only after the Todo operation succeeds.
+        root.editingIndex = -1
         toggleFlip()
     }
 
@@ -608,7 +632,6 @@ AbstractBackgroundWidget {
                         ContextMenu.menu: StyledTextEditMenu { editor: editTextArea }
                         anchors.fill: parent
                         anchors.margins: 8
-                        text: root.editingText
                         wrapMode: TextArea.Wrap
                         placeholderText: "Type your task..."
                         color: Appearance.colors.colOnLayer0
