@@ -1,0 +1,31 @@
+module WirdUI
+linktarget wird_uiplugin
+optional plugin wird_uiplugin
+classname WirdUIPlugin
+typeinfo wird_ui.qmltypes
+prefer :/qt/qml/WirdUI/
+WirdWidget 1.0 WirdWidget.qml
+singleton Theme 1.0 Theme.qml
+singleton Format 1.0 Format.qml
+SurahsPage 1.0 SurahsPage.qml
+AyahPage 1.0 AyahPage.qml
+StatsPage 1.0 StatsPage.qml
+SettingsPage 1.0 SettingsPage.qml
+Txt 1.0 Txt.qml
+Icon 1.0 Icon.qml
+Ornament 1.0 Ornament.qml
+Meter 1.0 Meter.qml
+Card 1.0 Card.qml
+FocusRing 1.0 FocusRing.qml
+IconButton 1.0 IconButton.qml
+ActionButton 1.0 ActionButton.qml
+ChoiceButton 1.0 ChoiceButton.qml
+Stepper 1.0 Stepper.qml
+Field 1.0 Field.qml
+Scroll 1.0 Scroll.qml
+Toast 1.0 Toast.qml
+singleton SizeModes 1.0 SizeModes.qml
+CompactView 1.0 CompactView.qml
+MiniView 1.0 MiniView.qml
+depends QtQuick
+

@@ -1,0 +1,7 @@
+module WirdClient
+linktarget wird_clientplugin
+optional plugin wird_clientplugin
+classname WirdClientPlugin
+typeinfo wird_client.qmltypes
+prefer :/qt/qml/WirdClient/
+
